@@ -1,4 +1,4 @@
-build/
+jack_compile/
 CMakeCache.txt
 CMakeFiles
 cmake_install.cmake
