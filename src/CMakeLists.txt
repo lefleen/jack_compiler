@@ -7,5 +7,6 @@ target_sources(jack_compiler
         file.cpp
         path.cpp  
         token.cpp
-        compile.cpp
+        compile.cpp 
+        symbol_table.cpp
 )

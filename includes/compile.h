@@ -5,27 +5,24 @@
 #include <vector>
 #include <iostream>
 
+#include "symbol_table.h"
 #include "header.h"
 
 class Compile {
     std::vector<token_table>::const_iterator it;
+
     std::string output_code = "";
+    std::string class_name = "";
+    const std::string file_name = "";
+
+    size_t index_label = 1;
+
+    SymbolTable func_table;
+    SymbolTable class_table;
 
     void compile_class_var_dec();
 
-    void compile_static();
-
-    void compile_field();
-
-    void compile_subroutine_dec();
-
-    void compile_subroutine_body();
-
-    void compile_function();
-
-    void compile_method();
-
-    void compile_constructor();
+    void compile_subroutine_dec_and_body();
 
     void compile_parameter_list();
 
@@ -43,49 +40,23 @@ class Compile {
 
     void compile_do_statement();
 
-    void compile_else_statement();
-
     void compile_expression();
 
     void compile_term();
 
-    void compile_expression_list();
-
-    void write_open_token(const std::string_view str);
-
-    void write_close_token(const std::string_view str);
-
-    void write_token(const enum_type_token type_token);
+    void compile_expression_list(size_t& num_args);
 
     bool is_unary_op() const noexcept;
 
     bool is_binary_op() const noexcept;
 
-    void compile_int();
-
-    void compile_char();
-
-    void compile_boolean();
-
-    void compile_void();
-
-    void compile_user_type();
-
-    void compile_type();
-
     bool is_symb(const char c) const noexcept;
 
     bool is_next_symb(const char c) const noexcept;
 
-    void compile_round_brackets();
-
-    void compile_square_brackets();
-
-    void compile_braces();
-
     void compile_subroutine_call();
 
-    size_t deep_tab = 0;
+    void insert_op(std::string_view op, bool is_unary_op = false);
 public:
     void compile_class();
 
@@ -93,5 +64,7 @@ public:
         return output_code;
     }
 
-    Compile(const std::vector<token_table>::const_iterator& it) : it(it) {}
+    explicit Compile(const std::vector<token_table>::const_iterator& it, const std::string& file_name) : it(it), file_name(file_name), func_table(this -> it), class_table(this -> it) {}
+    Compile() = delete;
+    Compile(const Compile& other) = delete;
 };

@@ -22,7 +22,7 @@ void core_programm(std::string_view path_to_all) {
         Token token(text_programm);
         token.get_token_table(_token_table);
 
-        Compile compilator(_token_table.begin());
+        Compile compilator(_token_table.begin(), path_to_file);
         compilator.compile_class();
         output_code = compilator.get();
 
