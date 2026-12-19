@@ -61,10 +61,10 @@ std::string Path::change_to_xml_extension(std::string_view path_to_change_file) 
     size_t pos_point = path_to_change_file.rfind('.');
 
     if(pos_point == std::string::npos) {
-        return std::string(path_to_change_file) + ".xml2";
+        return std::string(path_to_change_file) + ".vm";
     }
 
-    return std::string(path_to_change_file.substr(0, pos_point)) + ".xml2"; 
+    return std::string(path_to_change_file.substr(0, pos_point)) + ".vm"; 
     
 }
 
