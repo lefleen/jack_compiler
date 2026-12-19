@@ -88,43 +88,32 @@ enum_type_token Token::get_enum_keyword(std::string_view token) const {
 
 void Token::delete_one_line_comments() {
     size_t start_comment = text_programm.find("//");
-    size_t end_comment = text_programm.find("\n");
-    int constrol_digit = 0;
+    size_t end_comment = text_programm.find("\n", start_comment);
 
     while(start_comment != std::string::npos) { 
-        if(start_comment == 0 || text_programm[start_comment - 1] == '\n') {
-            constrol_digit = 1;
-        }
-
-        size_t length_comment = end_comment - start_comment + constrol_digit;
+        size_t length_comment = end_comment - start_comment;
 
         text_programm.erase(start_comment, length_comment);
 
         start_comment = text_programm.find("//");
         end_comment = text_programm.find("\n", start_comment);
-
-        constrol_digit = 0;
     }
 }
 
 void Token::delete_many_lines_comments() {
     size_t start_comment = text_programm.find("/**");
-    size_t end_comment = text_programm.find("*/");
-    int constrol_digit = 0;
+    size_t end_comment = text_programm.find("*/") + 2;
 
-    while(start_comment != std::string::npos) { 
-        if(start_comment == 0 || text_programm[start_comment - 1] == '\n') {
-            constrol_digit = 3;
+    while(start_comment != std::string::npos) {
+        if(end_comment + 1 < text_programm.size() && text_programm[end_comment] == '\n') {
+            ++end_comment;
         }
-
-        size_t length_comment = end_comment - start_comment + constrol_digit;
+        size_t length_comment = end_comment - start_comment;
 
         text_programm.erase(start_comment, length_comment);
 
         start_comment = text_programm.find("/**", ++end_comment);
-        end_comment = text_programm.find("*/", start_comment);
-
-        constrol_digit = 0;
+        end_comment = text_programm.find("*/", start_comment) + 2;
     } 
 }
 

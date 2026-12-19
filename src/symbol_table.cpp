@@ -3,19 +3,19 @@
 void SymbolTable::insert_new(segment seg) {
     switch (seg) {
         case segment::ARGUMENT:
-            table.push_back({seg, "argument", (++it) -> keyword, (++it) -> keyword, argument_index++});
+            table.push_back({seg, "argument", it -> keyword, (++it) -> keyword, argument_index++});
             break;
         case segment::LOCAL:
-            table.push_back({seg, "local", (++it) -> keyword, (++it) -> keyword, local_index++});
+            table.push_back({seg, "local", it -> keyword, (++it) -> keyword, local_index++});
             break;
         case segment::THIS:
-            table.push_back({seg, "this", (++it) -> keyword, (++it) -> keyword, this_index++});
+            table.push_back({seg, "this", it -> keyword, (++it) -> keyword, this_index++});
             break;
         case segment::THAT:
-            table.push_back({seg, "that", (++it) -> keyword, (++it) -> keyword, that_index++});
+            table.push_back({seg, "that", it -> keyword, (++it) -> keyword, that_index++});
             break;
         case segment::STATIC:
-            table.push_back({seg, "static", (++it) -> keyword, (++it) -> keyword, static_index++});
+            table.push_back({seg, "static", it -> keyword, (++it) -> keyword, static_index++});
             break;
     }
     ++it;
@@ -25,6 +25,7 @@ void SymbolTable::insert_copy() {
     TableRow last_row = table.back();
     ++last_row.index; 
     table.push_back(last_row);
+    ++it;
 }
 
 size_t SymbolTable::get_index(segment seg) const noexcept {

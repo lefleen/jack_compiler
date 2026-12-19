@@ -1,19 +1,19 @@
 #include "compile.h"
 #include "iostream"
 
-void Compile::compile_class() {
+void Compile::compile_class() {;
     ++it;
 
     class_name = it -> keyword;
 
     ++(++it);
 
-    compile_var_dec();
+    compile_class_var_dec();
     compile_subroutine_dec_and_body();
 }
 
 void Compile::compile_class_var_dec() {
-    if(it -> type_token != enum_type_token::FIELD && it -> type_token != enum_type_token::STATIC) {
+    if(!(it -> type_token == enum_type_token::FIELD || it -> type_token == enum_type_token::STATIC)) {
         return;
     }
 
@@ -31,13 +31,17 @@ void Compile::compile_class_var_dec() {
                 break;
             default:
                 is_class_var_dec = false;
-            if(is_class_var_dec) {
-                func_table.insert_new(seg);
-                while(is_symb(',')) {
-                    ++it;
-                    func_table.insert_copy();
-                }
-            }
+        }
+
+        if(!is_class_var_dec) {
+            break;
+        }
+
+        func_table.insert_new(seg);
+
+        while(is_symb(',')) {
+            ++it;
+            func_table.insert_copy();
         }
 
         ++it;
@@ -45,7 +49,7 @@ void Compile::compile_class_var_dec() {
 }
 
 void Compile::compile_subroutine_dec_and_body() {
-    bool is_subroutine_dec_and_body = true;
+    bool is_subroutine_dec_and_body = false;
     enum_type_token type_procedure = it -> type_token;
 
     if(type_procedure == enum_type_token::FUNCTION || type_procedure == enum_type_token::METHOD || type_procedure == enum_type_token::CONSTRUCTOR) {
@@ -66,7 +70,7 @@ void Compile::compile_subroutine_dec_and_body() {
 
         output_code.append(class_name + ".");
         output_code.append(it -> keyword);
-        output_code.append("");
+        output_code.append("\n");
 
         ++(++it);
 
@@ -97,7 +101,6 @@ void Compile::compile_subroutine_dec_and_body() {
             is_subroutine_dec_and_body = true;
             output_code.append("return\n");
         }
-
         ++it;
     }
 }
@@ -108,7 +111,6 @@ void Compile::compile_parameter_list() {
     }
 
     func_table.insert_new(segment::ARGUMENT);
-
     while(is_symb(',')) {
         ++it;
         func_table.insert_new(segment::ARGUMENT);
