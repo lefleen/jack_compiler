@@ -366,6 +366,8 @@ void Compile::compile_term() {
                 output_code.append("pop pointer 1\n");
                 output_code.append("push that 0\n");
 
+                ++it;
+
                 break;
             }
             else if(is_next_symb('(') || is_next_symb('.'))
@@ -387,6 +389,7 @@ void Compile::compile_term() {
 
         case enum_type_token::TRUE: {
             output_code.append("push constatn -1\n");
+            it = it + 2;
         } break;
 
         case enum_type_token::FALSE: {
