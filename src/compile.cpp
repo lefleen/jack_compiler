@@ -83,11 +83,11 @@ void Compile::compile_subroutine_dec_and_body() {
         output_code.append(num_local_args);
         output_code.append("\n");
 
-        /*std::cout << "\ncentral_it:" << it -> keyword << std::endl;
+        std::cout << "\ncentral_it:" << it -> keyword << std::endl;
         for(auto local_it = it - 5; local_it <= it + 5; ++local_it) {
             std::cout << local_it -> keyword << " ";
         }
-        std::cout << std::endl;*/
+        std::cout << std::endl;
         compile_statements();
 
         if(type_procedure == enum_type_token::CONSTRUCTOR) {
@@ -271,11 +271,10 @@ void Compile::compile_return_statement() {
     if(!is_next_symb(';')) {
         ++it;
         compile_expression();
-        ++it;
     }
     else {
         output_code.append("push constant 0\n");
-        ++(++it);
+        ++it;
     }
 
     output_code.append("return\n");
