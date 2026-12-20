@@ -52,7 +52,6 @@ void Compile::compile_subroutine_dec_and_body() {
     bool is_subroutine_dec_and_body = false;
     enum_type_token type_procedure = it -> type_token;
 
-    //std::cout << it -> keyword << std::endl;
     if(type_procedure == enum_type_token::FUNCTION || type_procedure == enum_type_token::METHOD || type_procedure == enum_type_token::CONSTRUCTOR) {
         is_subroutine_dec_and_body = true;
     }
@@ -62,11 +61,11 @@ void Compile::compile_subroutine_dec_and_body() {
 
         if(type_procedure == enum_type_token::METHOD) {
             func_table.insert_new(segment::THIS);
+            it = it - 3;
             is_subroutine_dec_and_body = true;
         }
 
         output_code.append("function ");
-
         ++(++it);
 
         output_code.append(class_name + ".");
@@ -90,6 +89,8 @@ void Compile::compile_subroutine_dec_and_body() {
         std::cout << std::endl;
         compile_statements();
 
+        type_procedure = it -> type_token;
+
         if(type_procedure == enum_type_token::CONSTRUCTOR) {
             size_t size = class_table.get_index(segment::STATIC) - 1 + class_table.get_index(segment::LOCAL) - 1;
             std::string_view class_size = std::to_string(size);
@@ -103,16 +104,17 @@ void Compile::compile_subroutine_dec_and_body() {
 
             is_subroutine_dec_and_body = true;
         }
-        else if(type_procedure == enum_type_token::FUNCTION) {
+        else if(type_procedure == enum_type_token::FUNCTION || type_procedure == enum_type_token::METHOD) {
             is_subroutine_dec_and_body = true;
-            output_code.append("return\n");
         }
+
         ++it;
     }
 }
 
 void Compile::compile_parameter_list() {
     if(it -> keyword[0] == ')') {
+        ++(++it);
         return;
     }
 
@@ -274,9 +276,8 @@ void Compile::compile_return_statement() {
     }
     else {
         output_code.append("push constant 0\n");
-        ++it;
+        it = it + 3;
     }
-
     output_code.append("return\n");
 }
 
@@ -422,6 +423,7 @@ void Compile::compile_expression_list(size_t& num_args) {
         compile_expression();
         ++num_args;
     }
+    --it;
 }
 
 void Compile::compile_subroutine_call() {
