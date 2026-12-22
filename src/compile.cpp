@@ -2,11 +2,7 @@
 #include "iostream"
 
 void Compile::compile_class() {;
-    ++it;
-
     class_name = it -> keyword;
-
-    ++(++it);
 
     compile_class_var_dec();
     compile_subroutine_dec_and_body();
@@ -37,14 +33,11 @@ void Compile::compile_class_var_dec() {
             break;
         }
 
-        ++it;
         func_table.insert_new(seg);
 
         while(is_symb(',')) {
-            ++it;
             func_table.insert_copy();
         }
-        ++it;
     }
 }
 
@@ -61,18 +54,14 @@ void Compile::compile_subroutine_dec_and_body() {
 
         if(type_procedure == enum_type_token::METHOD) {
             func_table.insert_new(segment::THIS);
-            it = it - 3;
             is_subroutine_dec_and_body = true;
         }
 
         output_code.append("function ");
-        ++(++it);
 
         output_code.append(class_name + ".");
         output_code.append(it -> keyword);
         output_code.append("\n");
-
-        ++(++it);
 
         compile_parameter_list();
         compile_var_dec();
@@ -107,30 +96,22 @@ void Compile::compile_subroutine_dec_and_body() {
         else if(type_procedure == enum_type_token::FUNCTION || type_procedure == enum_type_token::METHOD) {
             is_subroutine_dec_and_body = true;
         }
-
-        ++it;
     }
 }
 
 void Compile::compile_parameter_list() {
     if(it -> keyword[0] == ')') {
-        ++(++it);
         return;
     }
 
     func_table.insert_new(segment::ARGUMENT);
     while(is_symb(',')) {
-        ++it;
         func_table.insert_new(segment::ARGUMENT);
 
         if(is_symb('(') || is_symb('[')) {
-            ++it;
             compile_expression();
-            ++it;
         }
     }
-
-    ++(++it);
 }
 
 void Compile::compile_var_dec() {
@@ -138,20 +119,14 @@ void Compile::compile_var_dec() {
         return;
     }
 
-    ++it;
     func_table.insert_new(segment::LOCAL);
 
     while(is_symb(',')) {
-        ++it;
         func_table.insert_copy();
         if(is_symb('(') || is_symb('[')) {
-            ++it;
             compile_expression();
-            ++it;
         }
     }
-
-    ++it;
 }
 
 void Compile::compile_statements() {
@@ -165,11 +140,9 @@ void Compile::compile_statements() {
                 break;
             case enum_type_token::IF:
                 compile_if_statement();
-                ++it;
                 break;
             case enum_type_token::WHILE:
                 compile_while_statement();
-                ++it;
                 break;
             case enum_type_token::RETURN:
                 compile_return_statement();
@@ -185,8 +158,6 @@ void Compile::compile_statements() {
 }
 
 void Compile::compile_let_statement() {
-    ++it;
-
     const std::string_view var_name = it -> keyword;
     std::string_view segment = ""; 
 
@@ -194,7 +165,6 @@ void Compile::compile_let_statement() {
         segment = class_table.get_segment(var_name);
     }
 
-    ++(++it);
     compile_expression();
 
     output_code.append("pop ");
@@ -208,7 +178,6 @@ void Compile::compile_if_statement() {
     ++index_label;
 
     compile_expression();
-    ++(++it);
     output_code.append("not\n");
 
     output_code.append("if-goto ");
@@ -227,7 +196,6 @@ void Compile::compile_if_statement() {
 
     if(it -> type_token == enum_type_token::ELSE) {
         compile_statements();
-        ++it;
     }
 
     output_code.append("label ");
@@ -245,7 +213,6 @@ void Compile::compile_while_statement() {
     output_code.append("\n");
 
     compile_expression();
-    ++(++it);
     output_code.append("not\n");
 
     output_code.append("if-goto ");
@@ -264,19 +231,15 @@ void Compile::compile_while_statement() {
 }
 
 void Compile::compile_do_statement() {
-    ++it;
     compile_subroutine_call();
-    ++it;
 }
 
 void Compile::compile_return_statement() {
     if(!is_next_symb(';')) {
-        ++it;
         compile_expression();
     }
     else {
         output_code.append("push constant 0\n");
-        it = it + 3;
     }
     output_code.append("return\n");
 }
@@ -287,13 +250,11 @@ void Compile::compile_expression() {
 
     while(is_binary_op()) {
         op = it -> keyword;
-        ++it;
         compile_term();
         insert_op(op);
     }
 
     if(!is_symb(',')) {
-        ++it;
     }
 }
 
@@ -303,8 +264,6 @@ void Compile::compile_term() {
             output_code.append("push constant ");
             output_code.append(it -> keyword);
             output_code.append("\n");
-
-            ++it; 
         } break;
 
         case enum_type_token::STRING_CONST: {
@@ -331,15 +290,12 @@ void Compile::compile_term() {
             if(is_unary_op()) {
                 std::string_view op = it -> keyword;
 
-                ++it;
                 compile_term();
                 insert_op(op, true);
-                ++it;
 
                 break;
             }
             else if(is_symb('(')) {
-                ++it;
                 compile_expression();
                 break;
             }
@@ -358,15 +314,11 @@ void Compile::compile_term() {
                 output_code.append(segment);
                 output_code.append("\n");
 
-                ++(++it);
                 compile_expression();
-                ++it;
 
                 output_code.append("add\n");
                 output_code.append("pop pointer 1\n");
                 output_code.append("push that 0\n");
-
-                ++it;
 
                 break;
             }
@@ -383,13 +335,10 @@ void Compile::compile_term() {
             output_code.append("push ");
             output_code.append(segment);
             output_code.append("\n");
-
-            ++it;
         } break;
 
         case enum_type_token::TRUE: {
             output_code.append("push constatn -1\n");
-            it = it + 2;
         } break;
 
         case enum_type_token::FALSE: {
@@ -401,8 +350,6 @@ void Compile::compile_term() {
         } break;
 
         case enum_type_token::THIS: {
-            ++(++it);
-
             std::string_view segment = class_table.get_segment(it -> keyword);
 
             output_code.append("push ");
@@ -414,7 +361,6 @@ void Compile::compile_term() {
 
 void Compile::compile_expression_list(size_t& num_args) {
     if(it -> keyword[0] == ')') {
-        ++it;
         return;
     }
 
@@ -422,11 +368,9 @@ void Compile::compile_expression_list(size_t& num_args) {
     ++num_args;
 
     while(is_symb(',')) { 
-        ++it;
         compile_expression();
         ++num_args;
     }
-    --it;
 }
 
 void Compile::compile_subroutine_call() {
@@ -435,13 +379,10 @@ void Compile::compile_subroutine_call() {
 
     if(is_next_symb('.')) {
         class_name_method = std::string(it -> keyword) + ".";
-        ++(++it);
     }
 
     std::string_view procedure_name = it -> keyword;
-    ++it;
 
-    ++it;
     compile_expression_list(num_args);
 
     output_code.append("call ");
