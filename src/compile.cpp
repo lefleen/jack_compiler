@@ -1,10 +1,13 @@
 #include "compile.h"
 #include "iostream"
 
-void Compile::compile_class() {;
+void Compile::compile_class() {
+    ++it;
     class_name = it -> keyword;
+    it = it + 2;
 
     compile_class_var_dec();
+
     compile_subroutine_dec_and_body();
 }
 
@@ -23,7 +26,7 @@ void Compile::compile_class_var_dec() {
                 seg = segment::STATIC;
                 break;
             case enum_type_token::FIELD:
-                seg = segment::LOCAL;
+                seg = segment::THIS;
                 break;
             default:
                 is_class_var_dec = false;
@@ -33,17 +36,22 @@ void Compile::compile_class_var_dec() {
             break;
         }
 
-        func_table.insert_new(seg);
+        class_table.insert_new(seg, (it + 1) -> keyword, (it + 2) -> keyword);
+        it = it + 3;
 
         while(is_symb(',')) {
-            func_table.insert_copy();
+            ++it;
+            class_table.insert_copy(it -> keyword);
+            ++it;
         }
+        ++it;
     }
 }
 
 void Compile::compile_subroutine_dec_and_body() {
     bool is_subroutine_dec_and_body = false;
     enum_type_token type_procedure = it -> type_token;
+    it = it + 2;
 
     if(type_procedure == enum_type_token::FUNCTION || type_procedure == enum_type_token::METHOD || type_procedure == enum_type_token::CONSTRUCTOR) {
         is_subroutine_dec_and_body = true;
@@ -53,7 +61,8 @@ void Compile::compile_subroutine_dec_and_body() {
         is_subroutine_dec_and_body = false;
 
         if(type_procedure == enum_type_token::METHOD) {
-            func_table.insert_new(segment::THIS);
+            func_table.insert_new(segment::ARGUMENT, class_name, "this");
+            std::cout << "in sub and body in if after copy:" << it -> keyword << std::endl;
             is_subroutine_dec_and_body = true;
         }
 
@@ -62,8 +71,12 @@ void Compile::compile_subroutine_dec_and_body() {
         output_code.append(class_name + ".");
         output_code.append(it -> keyword);
         output_code.append("\n");
+        ++it;
 
+        ++it;
         compile_parameter_list();
+        it = it + 2;
+
         compile_var_dec();
 
         std::string_view num_local_args = std::to_string(func_table.get_index(segment::LOCAL) - 1);
@@ -104,12 +117,17 @@ void Compile::compile_parameter_list() {
         return;
     }
 
-    func_table.insert_new(segment::ARGUMENT);
+    func_table.insert_new(segment::ARGUMENT, it -> keyword, (it + 1) -> keyword);
+    it = it + 2;
+
     while(is_symb(',')) {
-        func_table.insert_new(segment::ARGUMENT);
+        ++it;
+        func_table.insert_new(segment::ARGUMENT, it -> keyword, (it + 1) -> keyword);
+        it = it + 2;
 
         if(is_symb('(') || is_symb('[')) {
             compile_expression();
+            ++it;
         }
     }
 }
@@ -119,10 +137,10 @@ void Compile::compile_var_dec() {
         return;
     }
 
-    func_table.insert_new(segment::LOCAL);
+    //func_table.insert_new(segment::LOCAL);
 
     while(is_symb(',')) {
-        func_table.insert_copy();
+        //func_table.insert_copy();
         if(is_symb('(') || is_symb('[')) {
             compile_expression();
         }

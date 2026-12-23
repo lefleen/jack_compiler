@@ -64,7 +64,8 @@ public:
         return output_code;
     }
 
-    explicit Compile(const std::vector<token_table>::const_iterator& it, const std::string& file_name) : it(it), file_name(file_name), func_table(this -> it), class_table(this -> it) {}
+    explicit Compile(const std::vector<token_table>::const_iterator& it, const std::string& file_name) : it(it), file_name(file_name) {}
+
     Compile() = delete;
     Compile(const Compile& other) = delete;
 };

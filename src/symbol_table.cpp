@@ -1,31 +1,38 @@
 #include "symbol_table.h"
-
-void SymbolTable::insert_new(segment seg) {
+#include <iostream>
+void SymbolTable::insert_new(segment seg, std::string_view var_type, std::string_view var_name) {
+    size_t index = 0;
+    std::string str_seg = "";
     switch (seg) {
         case segment::ARGUMENT:
-            table.push_back({seg, "argument", it -> keyword, (++it) -> keyword, argument_index++});
+            index = argument_index++;
+            str_seg = "argument";
             break;
         case segment::LOCAL:
-            table.push_back({seg, "local", it -> keyword, (++it) -> keyword, local_index++});
+            index = local_index++;
+            str_seg = "local";
             break;
         case segment::THIS:
-            table.push_back({seg, "this", it -> keyword, (++it) -> keyword, this_index++});
+            index = this_index++;
+            str_seg = "this";
             break;
         case segment::THAT:
-            table.push_back({seg, "that", it -> keyword, (++it) -> keyword, that_index++});
+            index = that_index++;
+            str_seg = "that";
             break;
         case segment::STATIC:
-            table.push_back({seg, "static", it -> keyword, (++it) -> keyword, static_index++});
+            index = static_index++;
+            str_seg = "static";
             break;
     }
-    ++it;
+    table.push_back({seg, str_seg, var_type, var_name, index});
 }
 
-void SymbolTable::insert_copy() {
+void SymbolTable::insert_copy(std::string_view var_name) {
     TableRow last_row = table.back();
     ++last_row.index; 
+    last_row.var_name = var_name;
     table.push_back(last_row);
-    ++it;
 }
 
 size_t SymbolTable::get_index(segment seg) const noexcept {
