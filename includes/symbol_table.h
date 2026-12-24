@@ -43,6 +43,8 @@ public:
 
     std::string get_type(std::string_view var_name) const noexcept;
 
+    void reset() noexcept;
+
     SymbolTable() = default;
 
     SymbolTable(const SymbolTable& other) = delete;

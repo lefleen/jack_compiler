@@ -1,5 +1,6 @@
 #include "symbol_table.h"
 #include <iostream>
+
 void SymbolTable::insert_new(segment seg, std::string_view var_type, std::string_view var_name) {
     size_t index = 0;
     std::string str_seg = "";
@@ -30,26 +31,58 @@ void SymbolTable::insert_new(segment seg, std::string_view var_type, std::string
 
 void SymbolTable::insert_copy(std::string_view var_name) {
     TableRow last_row = table.back();
+
+    segment seg = last_row.seg;
+    switch (seg) {
+        case segment::ARGUMENT:
+            ++argument_index;
+            break;
+        case segment::LOCAL:
+            ++local_index;
+            break;
+        case segment::THIS:
+            ++this_index;
+            break;
+        case segment::THAT:
+            ++that_index;
+            break;                                  
+        case segment::STATIC:                       
+            ++static_index;                 
+            break;                                  
+    }        
+
     ++last_row.index; 
     last_row.var_name = var_name;
     table.push_back(last_row);
 }
 
 size_t SymbolTable::get_index(segment seg) const noexcept {
+    size_t index = 0;
+
     switch(seg) {
         case segment::ARGUMENT:
-            return argument_index;
+            index = argument_index;
+            break;
         case segment::LOCAL:
-            return local_index;
+            index = local_index;
+            break;
         case segment::THIS:
-            return this_index;
+            index = this_index;
+            break;
         case segment::THAT:
-            return that_index;
+            index = that_index;
+            break;
         case segment::STATIC:
-            return static_index;
+            index = static_index;
+            break;
     }
 
-    return 0;
+    if(index <= 0) {
+        return 0;
+    }
+    else {
+        return index - 1;
+    }
 }
 
 std::string SymbolTable::get_segment(std::string_view var_name) const noexcept {
@@ -58,7 +91,7 @@ std::string SymbolTable::get_segment(std::string_view var_name) const noexcept {
     std::string str_var_type = "";
 
     if(it != table.end()) {
-        return (it -> str_seg + std::to_string(it -> index));
+        return (it -> str_seg + " " + std::to_string(it -> index));
     }
 
     return "";
@@ -72,4 +105,8 @@ std::string SymbolTable::get_type(std::string_view var_name) const noexcept {
     }
     
     return "";
+}
+
+void SymbolTable::reset() noexcept {
+    table.clear();
 }
