@@ -4,7 +4,7 @@
 void Compile::compile_class() {
     ++it;
     class_name = it -> keyword;
-    it = it + 2;
+    it +=  2;
 
     compile_class_var_dec();
 
@@ -37,7 +37,7 @@ void Compile::compile_class_var_dec() {
         }
 
         class_table.insert_new(seg, (it + 1) -> keyword, (it + 2) -> keyword);
-        it = it + 3;
+        it += 3;
 
         while(is_symb(',')) {
             ++it;
@@ -51,7 +51,7 @@ void Compile::compile_class_var_dec() {
 void Compile::compile_subroutine_dec_and_body() {
     bool is_subroutine_dec_and_body = false;
     enum_type_token type_procedure = it -> type_token;
-    it = it + 2;
+    it += 2;
 
     if(type_procedure == enum_type_token::FUNCTION || type_procedure == enum_type_token::METHOD || type_procedure == enum_type_token::CONSTRUCTOR) {
         is_subroutine_dec_and_body = true;
@@ -73,7 +73,7 @@ void Compile::compile_subroutine_dec_and_body() {
 
         ++it;
         compile_parameter_list();
-        it = it + 2;
+        it += 2;
 
         compile_var_dec();
 
@@ -108,7 +108,7 @@ void Compile::compile_subroutine_dec_and_body() {
         }
 
         type_procedure = it -> type_token;
-        it = it + 2;
+        it += 2;
 
         func_table.reset();
     }
@@ -120,12 +120,12 @@ void Compile::compile_parameter_list() {
     }
 
     func_table.insert_new(segment::ARGUMENT, it -> keyword, (it + 1) -> keyword);
-    it = it + 2;
+    it += 2;
 
     while(is_symb(',')) {
         ++it;
         func_table.insert_new(segment::ARGUMENT, it -> keyword, (it + 1) -> keyword);
-        it = it + 2;
+        it += 2;
 
         if(is_symb('(') || is_symb('[')) {
             compile_expression();
@@ -142,7 +142,7 @@ void Compile::compile_var_dec() {
     ++it;
 
     func_table.insert_new(segment::LOCAL, it -> keyword, (it + 1) -> keyword);
-    it = it + 2;
+    it += 2;
 
     while(is_symb(',')) {
         ++it;
@@ -193,7 +193,7 @@ void Compile::compile_let_statement() {
         segment = class_table.get_segment(var_name);
     }
 
-    it = it + 2;
+    it += 2;
     compile_expression();
 
     output_code.append("pop ");
@@ -204,7 +204,7 @@ void Compile::compile_let_statement() {
 }
 
 void Compile::compile_if_statement() {
-    it = it + 2;
+    it += 2;
 
     const std::string start_else_name_label = "start_if_" + std::to_string(index_label) + "." + file_name;
     const std::string end_else_name_label = "end_if_" + std::to_string(index_label) + '.' + file_name;
@@ -372,7 +372,7 @@ void Compile::compile_term() {
                 output_code.append(segment);
                 output_code.append("\n");
 
-                it = it + 2;
+                it += 2;
                 compile_expression();
                 ++it;
 
@@ -460,11 +460,11 @@ void Compile::compile_subroutine_call() {
 
         ++num_args;
 
-        it = it + 2;
+        it += 2;
     } 
 
     std::string_view procedure_name = it -> keyword;
-    it = it + 2;
+    it += 2;
 
     compile_expression_list(num_args);
     ++it;
