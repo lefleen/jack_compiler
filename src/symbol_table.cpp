@@ -54,6 +54,7 @@ void SymbolTable::insert_copy(std::string_view var_name) {
             break;                                  
     }        
 
+    ++last_row.index;
     last_row.var_name = var_name;
     table.push_back(last_row);
 }

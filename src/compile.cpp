@@ -398,7 +398,7 @@ void Compile::compile_term() {
 
                 output_code.append("add\n");
 
-                brea;
+                break;
             }
             else if(is_next_symb('(') || is_next_symb('.'))
             {
