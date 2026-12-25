@@ -58,11 +58,17 @@ void Compile::compile_subroutine_dec_and_body() {
     }
 
     while(is_subroutine_dec_and_body) {
+        std::string temp_string = "";
+
         is_subroutine_dec_and_body = false;
 
         if(type_procedure == enum_type_token::METHOD) {
-            output_code.append("push argument 0\n");
-            output_code.append("pop pointer 0\n");
+            temp_string.append("push argument 0\n");
+            temp_string.append("pop pointer 0\n");
+
+            func_table.insert_new(segment::ARGUMENT, class_name, "this");
+
+            is_subroutine_dec_and_body = true;
         }
 
         output_code.append("function ");
@@ -77,21 +83,14 @@ void Compile::compile_subroutine_dec_and_body() {
 
         compile_var_dec();
 
-        std::string num_local_args = std::to_string(func_table.get_index(segment::LOCAL));
+        std::string num_local_args = std::to_string(func_table.get_index(segment::LOCAL)); 
 
-        output_code.append(" ");
+        output_code.append(" ");  
         output_code.append(num_local_args);
         output_code.append("\n");
 
-        compile_statements();
-        ++it;
-
-        if (is_symb('}')) {
-            return;
-        }
-
         if(type_procedure == enum_type_token::CONSTRUCTOR) {
-            size_t size = class_table.get_index(segment::STATIC) + class_table.get_index(segment::THIS) + 1;
+            size_t size = class_table.get_index(segment::THIS) + 1;
             std::string_view class_size = std::to_string(size);
 
             output_code.append("push constant ");
@@ -103,8 +102,17 @@ void Compile::compile_subroutine_dec_and_body() {
 
             is_subroutine_dec_and_body = true;
         }
-        else if(type_procedure == enum_type_token::FUNCTION || type_procedure == enum_type_token::METHOD) {
+        else if(type_procedure == enum_type_token::FUNCTION) {
             is_subroutine_dec_and_body = true;
+        }
+
+        output_code.append(temp_string);
+
+        compile_statements();
+        ++it;
+
+        if (is_symb('}')) {
+            return;
         }
 
         type_procedure = it -> type_token;
@@ -115,7 +123,7 @@ void Compile::compile_subroutine_dec_and_body() {
 }
 
 void Compile::compile_parameter_list() {
-    if(it -> keyword[0] == ')') {
+    if(is_symb(')')) {
         return;
     }
 
@@ -408,13 +416,13 @@ void Compile::compile_term() {
         } break;
 
         case enum_type_token::FALSE: {
-            output_code.append("push constatn 0\n");
+            output_code.append("push constant 0\n");
 
             ++it;
         } break;
 
         case enum_type_token::NULL_: {
-            output_code.append("push constatn 0\n");
+            output_code.append("push constant 0\n");
 
             ++it;
         } break;
@@ -422,9 +430,7 @@ void Compile::compile_term() {
         case enum_type_token::THIS: {
             std::string_view segment = std::to_string(class_table.get_index(segment::THIS));
 
-            output_code.append("push this ");
-            output_code.append(segment);
-            output_code.append("\n");
+            output_code.append("push pointer 0\n");
 
             ++it;
         } break;
@@ -448,22 +454,43 @@ void Compile::compile_expression_list(size_t& num_args) {
 
 void Compile::compile_subroutine_call() {
     std::string class_name_method = "";
-    std::string change_segment = "";
     size_t num_args = 0;
 
-    if(is_next_symb('.')) {
-        class_name_method = std::string(it -> keyword) + ".";
-
-        output_code.append("push pointer 0\n");
-
-        func_table.insert_new(segment::ARGUMENT, class_name, "this");
-
-        ++num_args;
+    if (is_next_symb('.') && func_table.get_segment(it -> keyword) == "" && class_table.get_segment(it -> keyword) == "") {
+        class_name_method.append(std::string(it -> keyword) + ".");
 
         it += 2;
+    }
+    else {
+        if(is_next_symb('.')) {
+            std::string_view segment;
+            std::string_view name = func_table.get_type(it -> keyword);
+
+            if((segment = func_table.get_segment(it -> keyword)) == "") {
+                segment = class_table.get_segment(it -> keyword);
+                name = class_table.get_type(it -> keyword);
+            }
+            
+            output_code.append("push ");
+            output_code.append(segment);
+            output_code.append("\n");
+
+            class_name_method.append(name);
+            class_name_method.append(".");
+
+            it += 2;
+        }
+        else {
+            output_code.append("push pointer 0\n");
+
+            class_name_method.append(class_name);
+            class_name_method.append("."); 
+        }
+
+        ++num_args;
     } 
 
-    std::string_view procedure_name = it -> keyword;
+    std::string_view name_procedure = it -> keyword;
     it += 2;
 
     compile_expression_list(num_args);
@@ -471,9 +498,8 @@ void Compile::compile_subroutine_call() {
 
     output_code.append("call ");
     output_code.append(class_name_method);
-    output_code.append(procedure_name);
+    output_code.append(name_procedure);
     output_code.append(" " + std::to_string(num_args) + "\n");
-    output_code.append(change_segment);
 }
 
 bool Compile::is_unary_op() const noexcept {  
@@ -514,13 +540,13 @@ void Compile::insert_op(std::string_view op, bool is_unary_op) {
     else if(op == "<") {
         output_code.append("lt\n");
     }
-    else if(op == "And") {
+    else if(op == "&") {
         output_code.append("and\n");
     }
-    else if(op == "Or") {
+    else if(op == "|") {
         output_code.append("or\n");
     }
-    else if(op == "Not") {
+    else if(op == "!") {
         output_code.append("not\n");
     }
 }
