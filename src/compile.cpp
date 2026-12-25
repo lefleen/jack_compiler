@@ -206,20 +206,22 @@ void Compile::compile_let_statement() {
 
     if(is_next_symb('[')) {
         compile_expression();
-        output_code.append("pop pointer 1\n"); 
+        output_code.append("pop pointer 1\n");
+
         ++it;
     }
 
     ++it;
     compile_expression();
+    if(is_symb(']')) {
+        ++it;
+    }
 
     output_code.append("pop ");
     output_code.append(segment);
     output_code.append("\n");
 
     ++it;
-
-    std::cout << (it - 1) -> keyword << "..." << it -> keyword << "..." << (it + 1) -> keyword << "..." << var_name << std::endl;
 }
 
 void Compile::compile_if_statement() {
@@ -395,7 +397,7 @@ void Compile::compile_term() {
                 compile_expression();
 
                 output_code.append("add\n");
-                
+
                 break;
             }
             else if(is_next_symb('(') || is_next_symb('.'))
