@@ -4,6 +4,7 @@
 void SymbolTable::insert_new(segment seg, std::string_view var_type, std::string_view var_name) {
     size_t index = 0;
     std::string str_seg = "";
+
     switch (seg) {
         case segment::ARGUMENT:
             index = argument_index++;
@@ -26,32 +27,33 @@ void SymbolTable::insert_new(segment seg, std::string_view var_type, std::string
             str_seg = "static";
             break;
     }
+
     table.push_back({seg, str_seg, var_type, var_name, index});
 }
 
 void SymbolTable::insert_copy(std::string_view var_name) {
+    size_t index = 0;
     TableRow last_row = table.back();
 
     segment seg = last_row.seg;
     switch (seg) {
         case segment::ARGUMENT:
-            ++argument_index;
+            index = argument_index++;
             break;
         case segment::LOCAL:
-            ++local_index;
+            index = local_index++;
             break;
         case segment::THIS:
-            ++this_index;
+            index = this_index++;
             break;
         case segment::THAT:
-            ++that_index;
+            index = that_index++;
             break;                                  
         case segment::STATIC:                       
-            ++static_index;                 
+            index = static_index++;                 
             break;                                  
     }        
 
-    ++last_row.index; 
     last_row.var_name = var_name;
     table.push_back(last_row);
 }
@@ -108,5 +110,11 @@ std::string SymbolTable::get_type(std::string_view var_name) const noexcept {
 }
 
 void SymbolTable::reset() noexcept {
+    argument_index = 0;
+    local_index = 0;
+    this_index = 0;
+    that_index = 0;
+    static_index = 0;
+
     table.clear();
 }

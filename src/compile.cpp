@@ -147,20 +147,22 @@ void Compile::compile_var_dec() {
         return;
     }
 
-    ++it;
-
-    func_table.insert_new(segment::LOCAL, it -> keyword, (it + 1) -> keyword);
-    it += 2;
-
-    while(is_symb(',')) {
+    while(it -> type_token == enum_type_token::VAR) {
         ++it;
+        func_table.insert_new(segment::LOCAL, it -> keyword, (it + 1) -> keyword);
+        it += 2;
 
-        func_table.insert_copy(it -> keyword);
-        ++it;
+        while(is_symb(',')) {
+            ++it;
 
-        if(is_symb('(') || is_symb('[')) {
-            compile_expression();
+            func_table.insert_copy(it -> keyword);
+            ++it;
+
+            if(is_symb('(') || is_symb('[')) {
+                compile_expression();
+            }
         }
+        ++it;
     }
 }
 
@@ -168,6 +170,7 @@ void Compile::compile_statements() {
     bool is_statement = true;
 
     while(is_statement) {
+        //std::cout << "one:" << it -> keyword << std::endl << (it + 1) -> keyword << std::endl << std::endl;;
         switch(it -> type_token) {
             case enum_type_token::LET:
                 compile_let_statement();
@@ -201,7 +204,13 @@ void Compile::compile_let_statement() {
         segment = class_table.get_segment(var_name);
     }
 
-    it += 2;
+    if(is_next_symb('[')) {
+        compile_expression();
+        output_code.append("pop pointer 1\n"); 
+        ++it;
+    }
+
+    ++it;
     compile_expression();
 
     output_code.append("pop ");
@@ -209,6 +218,8 @@ void Compile::compile_let_statement() {
     output_code.append("\n");
 
     ++it;
+
+    std::cout << (it - 1) -> keyword << "..." << it -> keyword << "..." << (it + 1) -> keyword << "..." << var_name << std::endl;
 }
 
 void Compile::compile_if_statement() {
@@ -336,13 +347,13 @@ void Compile::compile_term() {
 
             std::string_view code_symb = "";
 
-            for(size_t index = 0; index < str_size; index) {
+            for(size_t index = 0; index < str_size; ++index) {
                 code_symb = std::to_string((int)(it -> keyword[index]));
 
                 output_code.append(code_symb);
                 output_code.append("\n");
 
-                output_code.append("String.appendChar 1\n");
+                output_code.append("call String.appendChar 1\n");
             }
 
             ++it;
@@ -382,12 +393,9 @@ void Compile::compile_term() {
 
                 it += 2;
                 compile_expression();
-                ++it;
 
                 output_code.append("add\n");
-                output_code.append("pop pointer 1\n");
-                output_code.append("push that 0\n");
-
+                
                 break;
             }
             else if(is_next_symb('(') || is_next_symb('.'))
@@ -533,6 +541,9 @@ void Compile::insert_op(std::string_view op, bool is_unary_op) {
     else if(op == "=" && is_next_symb('=')) {
         ++it;
         output_code.append("eq\n");
+    }
+    else if(op == "*") {
+        output_code.append("call Math.multiply 2\n");
     }
     else if(op == ">") {
         output_code.append("gt\n");
