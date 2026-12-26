@@ -569,6 +569,9 @@ void Compile::insert_op(std::string_view op, bool is_unary_op) {
     else if(op == "*") {
         output_code.append("call Math.multiply 2\n");
     }
+    else if(op == "/") {
+        output_code.append("call Math.divide 2\n");
+    }
     else if(op == ">") {
         output_code.append("gt\n");
     }
