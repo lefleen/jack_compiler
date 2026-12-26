@@ -13,7 +13,8 @@ enum class segment : std::uint8_t {
     LOCAL, 
     THIS,
     THAT,
-    STATIC
+    STATIC,
+    TEMP
 };
 
 class SymbolTable {
@@ -32,6 +33,7 @@ class SymbolTable {
     size_t this_index = 0;
     size_t that_index = 0;
     size_t static_index = 0;
+    size_t temp_index = 0;
 public:
     void insert_new(segment seg, std::string_view var_type, std::string_view var_name);
 
