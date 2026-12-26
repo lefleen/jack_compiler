@@ -205,8 +205,14 @@ void Compile::compile_let_statement() {
     }
 
     if(is_next_symb('[')) {
+        output_code.append("push ");
+        output_code.append(segment);
+        output_code.append("\n");
+
+        it += 2;
         compile_expression();
-        output_code.append("pop pointer 1\n");
+
+        output_code.append("add\n");
 
         ++it;
     }
@@ -214,12 +220,18 @@ void Compile::compile_let_statement() {
     ++it;
     compile_expression();
     if(is_symb(']')) {
+        output_code.append("pop temp 0\n");
+        output_code.append("pop pointer 1\n");
+        output_code.append("push temp 0\n");
+        output_code.append("pop that 0\n");
+
         ++it;
     }
-
-    output_code.append("pop ");
-    output_code.append(segment);
-    output_code.append("\n");
+    else {
+        output_code.append("pop ");
+        output_code.append(segment);
+        output_code.append("\n");
+    }
 
     ++it;
 }
@@ -397,6 +409,8 @@ void Compile::compile_term() {
                 compile_expression();
 
                 output_code.append("add\n");
+                output_code.append("pop pointer 1\n");
+                output_code.append("push that 0\n");
 
                 break;
             }
