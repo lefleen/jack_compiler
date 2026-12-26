@@ -26,6 +26,10 @@ void SymbolTable::insert_new(segment seg, std::string_view var_type, std::string
             index = static_index++;
             str_seg = "static";
             break;
+        case segment::TEMP:
+            index = temp_index++;
+            str_seg = "temp";
+            break;
     }
 
     table.push_back({seg, str_seg, var_type, var_name, index});
@@ -52,6 +56,9 @@ void SymbolTable::insert_copy(std::string_view var_name) {
         case segment::STATIC:                       
             index = static_index++;                 
             break;                                  
+        case segment::TEMP:
+            index = temp_index++;
+            break;
     }        
 
     ++last_row.index;

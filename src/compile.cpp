@@ -220,10 +220,18 @@ void Compile::compile_let_statement() {
     ++it;
     compile_expression();
     if(is_symb(']')) {
-        output_code.append("pop temp 0\n");
+        std::string_view temp_index = std::to_string(func_table.get_index(segment::TEMP));
+
+        output_code.append("pop temp ");
+        output_code.append(temp_index);
+        output_code.append("\n");
         output_code.append("pop pointer 1\n");
-        output_code.append("push temp 0\n");
+        output_code.append("push temp ");
+        output_code.append(temp_index);
+        output_code.append("\n");
         output_code.append("pop that 0\n");
+
+        func_table.insert_new(segment::TEMP, "Array", "that");
 
         ++it;
     }
