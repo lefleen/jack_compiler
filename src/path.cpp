@@ -20,8 +20,12 @@ bool Path::is_jack_extension(const std::filesystem::path& file_name) const
 std::string Path::get_name_path_to_next_file()
 {
     if(!is_directory() && is_jack_extension(path_to_file)) {
-        _has_more_files = false;
-        return std::string(path_to_file);
+        std::string temp_path = path_to_file;
+
+        ++current_iter;
+        path_to_file = current_iter -> path();
+
+        return std::string(temp_path);
     }
 
        if(current_iter == end_iter) {
